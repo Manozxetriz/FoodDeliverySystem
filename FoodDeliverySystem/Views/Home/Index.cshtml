@@ -1,0 +1,109 @@
+﻿<!-- Hero Section -->
+<section class="d-flex align-items-center mb-5" style="height: 80vh; min-height: 500px; width: 100%; margin: 0;">
+    <div class="container">
+        <div class="row align-items-center h-100">
+            <!-- Text Section (Left) -->
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold text-black">
+                    Your Favorite Food<br />
+                    Delivered Fast
+                </h1>
+                <p class="lead text-black">Browse local restaurants and order in seconds</p>
+                <a href="#restaurant-section" class="btn btn-warning btn-lg mt-3">Start Exploring</a>
+            </div>
+
+            <!-- Image Section (Rightmost) -->
+            <div class="col-md-6 d-none d-md-block">
+                <div class="d-flex justify-content-end">
+                    <img src="/images/heroimg2.png"
+                         alt="Food Delivery"
+                         class="img-fluid"
+                         style="box-shadow: none; border: none; height: 350px; object-fit: contain; margin-right: -40px;" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+<!-- Restaurant Cards -->
+
+<section class="container mb-5" id="restaurant-section">
+    <h2 class="mb-5 fw-bold text-center display-5">Restaurants</h2>
+    <div class="row g-4 justify-content-center">
+        <!-- center cards -->
+        @foreach (var restaurant in Model)
+        {
+            <div class="col-lg-3 col-md-5 col-sm-8">
+                <!-- narrower columns for vertical -->
+                <div class="card h-100 border-0 shadow-lg rounded-5 overflow-hidden p-3" style="background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0)); transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                    <!-- Optional: Add restaurant image -->
+                    <div class="rounded-4 overflow-hidden mb-3" style="height: 240px;">
+                        <img src="/images/foodres.png" alt="@restaurant.Name" class="w-100 h-100 object-fit-cover" />
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="fw-bold text-dark fs-4 mb-2">@restaurant.Name</h5>
+                        <p class="text-muted mb-3">Delicious food, quick delivery, and great service.</p>
+                        <a asp-controller="Restaurant" asp-action="Details" asp-route-id="@restaurant.Id"
+                           class="btn btn-dark mt-auto px-4 py-2 rounded-pill shadow-sm">
+                            View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    .object-fit-cover {
+        object-fit: cover;
+    }
+
+    /* Card background white fading to transparent */
+    .card {
+        background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
+        border-radius: 1.5rem; /* a bit more rounded */
+    }
+
+        /* Reduce horizontal width, so cards are narrower and extend vertically */
+        /* Done by using smaller bootstrap cols and center alignment */
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.1);
+        }
+
+    .btn-dark:hover {
+        background-color: #333;
+        color: #fff;
+    }
+</style>
+
+
+<!-- Why Choose Us -->
+<section class=" py-5 mt-5 mb-5">
+    <div class="container text-center">
+        <h3>Why Choose Us?</h3>
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <i class="bi bi-speedometer2 display-4 text-primary mb-3"></i>
+                <h5>Fast Delivery</h5>
+                <p>Get your food delivered hot and fresh in no time.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="bi bi-clipboard-check display-4 text-primary mb-3"></i>
+                <h5>Easy Ordering</h5>
+                <p>Simple and intuitive ordering experience on any device.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="bi bi-people display-4 text-primary mb-3"></i>
+                <h5>Trusted Restaurants</h5>
+                <p>Only the best, carefully vetted restaurants for your satisfaction.</p>
+            </div>
+        </div>
+    </div>
+</section>

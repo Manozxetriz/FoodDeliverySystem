@@ -1,0 +1,117 @@
+﻿@model GlobalEntityLayer.ViewModels.DriverVM.DriverDetailsVM
+
+@{
+    ViewData["Title"] = "Driver Dashboard";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center fw-bold mb-4">Driver Dashboard</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card shadow rounded-4 p-4 bg-light mb-4">
+        <h4 class="mb-3 fw-semibold">Your Profile Info</h4>
+
+        <dl class="row">
+            <dt class="col-sm-4">Phone Number:</dt>
+            <dd class="col-sm-8">@Model.PhoneNumber</dd>
+
+            <dt class="col-sm-4">Vehicle Number:</dt>
+            <dd class="col-sm-8">@Model.VehicleNumber</dd>
+
+            <dt class="col-sm-4">Available for Delivery:</dt>
+            <dd class="col-sm-8">
+                @if (Model.IsAvailable)
+                {
+                    <span class="badge bg-success">Available</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Not Available</span>
+                }
+            </dd>
+        </dl>
+
+        <div class="text-end mt-3">
+            <a asp-action="Edit" class="btn btn-primary">Edit Profile</a>
+        </div>
+    </div>
+
+    <!-- 👇 Orders Table -->
+    <div class="card shadow rounded-4 p-4 bg-white">
+        <h4 class="mb-3 fw-semibold">Assigned Orders</h4>
+
+        @if (Model.Orders != null && Model.Orders.Any())
+        {
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Order Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>@order.Id</td>
+                            <td>@order.Customer?.FullName</td>
+                            <td>@order.Status</td>
+                            <td>@order.CreatedAt.ToString("g")</td>
+                            <td>
+                                @if (order.Status == GlobalEntityLayer.Models.Enums.OrderStatus.OutForDelivery)
+                                {
+                                    <form asp-action="MarkAsDelivered" asp-controller="Driver" method="post">
+                                        <input type="hidden" name="orderId" value="@order.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            Mark as Delivered
+                                        </button>
+                                    </form>
+                                }
+                                else if (order.Status == GlobalEntityLayer.Models.Enums.OrderStatus.Delivered)
+                                {
+                                    <span class="badge bg-success">Delivered</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No action</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">No orders assigned yet.</p>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        // Create connection to your OrderHub (make sure the route matches)
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderhub")  // <-- adjust path if needed
+            .build();
+
+        connection.start()
+            .then(() => console.log("SignalR connected"))
+            .catch(err => console.error(err.toString()));
+
+        // Listen for order status updates
+        connection.on("ReceiveOrderStatusUpdate", function (statusUpdate) {
+            console.log("Order status updated:", statusUpdate);
+
+            // You can reload the page to fetch latest data or update the table dynamically
+            location.reload();  // simple way to update UI
+        });
+    </script>
+}

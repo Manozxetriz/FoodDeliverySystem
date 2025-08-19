@@ -1,0 +1,201 @@
+﻿@model GlobalEntityLayer.ViewModels.AdminViewModel.AdminIndexVM
+
+<div class="container py-5">
+    <h2 class="mb-5 fw-bold text-center display-5">Admin Dashboard</h2>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm rounded-pill px-4 py-2">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Restaurant Users -->
+    <div class="p-4 rounded-4 shadow-lg mb-5" style="background: linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.85));">
+        <h3 class="mb-3 fw-semibold">Restaurant Users</h3>
+        <a asp-action="CreateRestaurantUser" class="btn btn-primary mb-3 rounded-pill shadow-sm">
+            Create Restaurant User
+        </a>
+
+        <table class="table table-striped rounded-3 shadow-sm bg-white">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Toggle Status</th>
+                    <th>Delete User</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.RestaurantUsers)
+                {
+                    <tr>
+                        <td>@user.Email</td>
+                        <td>@(user.LockoutEnd != null && user.LockoutEnd > DateTime.Now ? "Disabled" : "Enabled")</td>
+                        <td>
+                            <form asp-action="ToggleRestaurantStatus" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-warning btn-sm rounded-pill shadow-sm">Toggle</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="DeleteUser" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Restaurants -->
+    <div class="p-4 rounded-4 shadow-lg mb-5" style="background: linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.85));">
+        <h3 class="mb-3 fw-semibold">Restaurants</h3>
+        <a asp-action="CreateRestaurant" class="btn btn-primary mb-3 rounded-pill shadow-sm">
+            Create Restaurant
+        </a>
+
+        <table class="table table-striped rounded-3 shadow-sm bg-white">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Owner (UserId)</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var restaurant in Model.Restaurants)
+                {
+                    <tr>
+                        <td>@restaurant.Name</td>
+                        <td>@restaurant.UserId</td>
+                        <td>
+                            <a asp-action="EditRestaurant" asp-route-id="@restaurant.Id" class="btn btn-info btn-sm rounded-pill shadow-sm">Edit</a>
+                        </td>
+                        <td>
+                            <form asp-action="DeleteRestaurant" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this restaurant?');">
+                                <input type="hidden" name="id" value="@restaurant.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Drivers -->
+    <div class="p-4 rounded-4 shadow-lg" style="background: linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.85));">
+        <h3 class="mb-3 fw-semibold">Drivers</h3>
+        <a asp-action="CreateDriverUser" class="btn btn-primary mb-3 rounded-pill shadow-sm">
+            Create Driver
+        </a>
+
+        <table class="table table-striped rounded-3 shadow-sm bg-white">
+            <thead>
+                <tr>
+                    <th>FullName</th>
+                    <th>Phone Number</th>
+                    <th>Vehicle Number</th>
+                    <th>Registered At</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var driver in Model.Drivers)
+                {
+                    <tr>
+                        <td>@driver.FullName</td>
+                        <td>@driver.PhoneNumber</td>
+                        <td>@driver.VehicleNumber</td>
+                        <td>@driver.RegisteredAt.ToShortDateString()</td>
+                        <td>
+                            <form asp-action="DeleteDriver" method="post" onsubmit="return confirm('Are you sure you want to delete this driver?');">
+                                <input type="hidden" name="id" value="@driver.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Analytics Overview -->
+<div class="p-4 rounded-4 shadow-lg mb-5 text-center" style="background: linear-gradient(to right, #e3f2fd, #bbdefb);">
+    <h3 class="fw-bold mb-4">📊 Dashboard Analytics</h3>
+    <div class="row">
+        <div class="col-md-2">
+            <div class="p-3 bg-white rounded-4 shadow-sm">
+                <h5>Total Orders</h5>
+                <h2 class="fw-bold">@Model.Metrics.TotalOrders</h2>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="p-3 bg-white rounded-4 shadow-sm">
+                <h5>Accepted Orders</h5>
+                <h2 class="fw-bold">@Model.Metrics.AcceptedOrders</h2>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="p-3 bg-white rounded-4 shadow-sm">
+                <h5>Rejected Orders</h5>
+                <h2 class="fw-bold">@Model.Metrics.RejectedOrders</h2>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="p-3 bg-white rounded-4 shadow-sm">
+                <h5>Delivered Orders</h5>
+                <h2 class="fw-bold">@Model.Metrics.DeliveredOrders</h2>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="p-3 bg-white rounded-4 shadow-sm">
+                <h5>Acceptance Rate</h5>
+                <h2 class="fw-bold">@Model.Metrics.AcceptanceRate.ToString("0.00") %</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<canvas id="ordersChart" height="100"></canvas>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var ctx = document.getElementById('ordersChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Orders', 'Accepted Orders', 'Rejected Orders', 'Delivered Orders'],
+                datasets: [{
+                    label: 'Orders',
+                    data: [
+        @Model.Metrics.TotalOrders,
+        @Model.Metrics.AcceptedOrders,
+        @Model.Metrics.RejectedOrders,
+        @Model.Metrics.DeliveredOrders
+                    ],
+                    backgroundColor: ['#42a5f5', '#66bb6a', '#ef5350', '#ffa726']
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        precision: 0
+                    }
+                }
+            }
+        });
+    </script>
+}
+
